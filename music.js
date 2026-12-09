@@ -54,6 +54,12 @@ function setupMusic(player, track) {
     status.classList.toggle('sr-only', !message);
   }
 
+  function addActivationListeners() {
+    for (const event of activationEvents) {
+      document.addEventListener(event, retryOnActivation, true);
+    }
+  }
+
   function removeActivationListeners() {
     for (const event of activationEvents) {
       document.removeEventListener(event, retryOnActivation, true);
@@ -83,16 +89,42 @@ function setupMusic(player, track) {
     syncButton();
   }
 
+  function onAudioContextStateChange() {
+    if (context?.state === 'running') {
+      startBuffer();
+    } else if (wantsPlayback) {
+      addActivationListeners();
+      if (buffer && !document.hidden) setStatus(activationHint);
+    }
+    syncButton();
+  }
+
+  function resumeWhenVisible() {
+    if (document.hidden || !wantsPlayback || isPlaying()) return;
+    addActivationListeners();
+    play();
+  }
+
   function play() {
     if (!wantsPlayback) return;
+    if (context?.state === 'closed') {
+      useNativeAudio();
+      return;
+    }
     if (context) {
       if (context.state === 'running') {
         startBuffer();
       } else {
         // Autoplay may leave this promise pending. A gesture can retry independently.
-        void context.resume().then(startBuffer).catch(() => {});
+        const activeContext = context;
+        void activeContext.resume().then(startBuffer).catch((error) => {
+          if (!wantsPlayback || context !== activeContext) return;
+          if (error.name === 'NotAllowedError') setStatus(activationHint);
+          else useNativeAudio();
+        });
       }
     } else {
+      if (audio.error) audio.load();
       void audio.play().catch((error) => {
         if (!wantsPlayback || error.name === 'AbortError') return;
         setStatus(error.name === 'NotAllowedError' ? activationHint : 'Трек недоступен.');
@@ -116,25 +148,32 @@ function setupMusic(player, track) {
 
   function useNativeAudio() {
     const previous = context;
+    source?.disconnect();
+    source = undefined;
     context = undefined;
     gain = undefined;
-    if (previous) void previous.close().catch(() => {});
+    if (previous && previous.state !== 'closed') void previous.close().catch(() => {});
     audio.src = track.href;
+    audio.preload = 'auto';
     setVolume();
-    play();
+    if (wantsPlayback) {
+      addActivationListeners();
+      play();
+    }
   }
 
   async function loadBuffer(decoder) {
     try {
       const response = await fetch(track);
       if (!response.ok) throw new Error('Audio download failed');
-      buffer = await decoder.decodeAudioData(await response.arrayBuffer());
+      const decoded = await decoder.decodeAudioData(await response.arrayBuffer());
+      if (context !== decoder) return;
+      buffer = decoded;
     } catch {
-      useNativeAudio();
+      if (context === decoder) useNativeAudio();
       return;
     }
-    startBuffer();
-    if (wantsPlayback && decoder.state === 'suspended') setStatus(activationHint);
+    onAudioContextStateChange();
   }
 
   toggle.textContent = 'Музыка';
@@ -147,7 +186,10 @@ function setupMusic(player, track) {
     setStatus('');
     syncButton();
   });
-  audio.addEventListener('pause', syncButton);
+  audio.addEventListener('pause', () => {
+    if (wantsPlayback) addActivationListeners();
+    syncButton();
+  });
   audio.addEventListener('error', () => {
     syncButton();
     setStatus('Трек недоступен.');
@@ -163,9 +205,9 @@ function setupMusic(player, track) {
     }
   });
 
-  for (const event of activationEvents) {
-    document.addEventListener(event, retryOnActivation, true);
-  }
+  addActivationListeners();
+  document.addEventListener('visibilitychange', resumeWhenVisible);
+  window.addEventListener('pageshow', resumeWhenVisible);
 
   if (AudioContext && track.origin === location.origin) {
     try {
@@ -173,7 +215,7 @@ function setupMusic(player, track) {
       gain = context.createGain();
       gain.gain.value = volume.valueAsNumber / 100;
       gain.connect(context.destination);
-      context.addEventListener('statechange', syncButton);
+      context.addEventListener('statechange', onAudioContextStateChange);
     } catch {
       useNativeAudio();
       return;
