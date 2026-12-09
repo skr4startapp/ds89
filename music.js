@@ -32,6 +32,16 @@ function setupMusic(player, track) {
   let startedAt = 0;
   let wantsPlayback = true;
 
+  const audioSession = navigator.audioSession;
+  if (audioSession) {
+    try {
+      // On iOS, music should use the media route in silent mode.
+      audioSession.type = 'playback';
+    } catch {
+      // Keep playing with the browser's default audio routing.
+    }
+  }
+
   function setVolume() {
     const level = volume.valueAsNumber / 100;
     if (gain) {
