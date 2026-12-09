@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffd20a">
+  <meta name="description" content="Архив несбывшихся концов света. От видения Даниила до цифрового апокалипсиса.">
+  <title>Каким был бы твой Новый год, будь это последний год на Земле? · ДС89</title>
+  <link rel="icon" href="logo-ds89.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="music.css">
+  <link rel="preload" href="./001-not-bit.flac" as="fetch" crossorigin>
+  <script type="module" src="timeline.js"></script>
+  <script type="module" src="music.js"></script>
+</head>
+<body id="top">
+  <header class="masthead">
+    <div class="page masthead-inner">
+      <a class="brand" href="#top" aria-label="ДС89, начало страницы"><img src="logo-ds89.svg" width="104" height="28" alt="ДС89"></a>
+      <a class="presave" href="https://band.link/FAht8" target="_blank" rel="noopener noreferrer">Пресейв трека</a>
+    </div>
+  </header>
+  <main class="page">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow">Архив несбывшихся пророчеств</p>
+        <h1 id="title">Каким был бы твой Новый год, будь это <em>последний год на Земле?</em></h1>
+        <p class="hero-description">От видения Даниила и календаря майя до сценария, в котором сверхразум захватывает власть.</p>
+      </div>
+      <img class="planet" src="burnt-planet.webp" width="800" height="800" alt="Чёрная каменная планета под красным северным сиянием" fetchpriority="high">
+    </section>
+    <section class="timeline" id="timeline" aria-labelledby="timeline-heading">
+      <div class="timeline-head">
+        <div>
+          <h2 id="timeline-heading">Хронология</h2>
+          <p>Откройте дату, чтобы прочитать историю.</p>
+        </div>
+        <label class="period-control">
+          <span class="sr-only">Период</span>
+          <select id="period-filter" aria-label="Период"><option value="all">Все периоды</option></select>
+        </label>
+      </div>
+      <ol class="timeline-list" id="timeline-list" aria-label="Предсказания по порядку"></ol>
+      <p class="sr-only" id="announcement" role="status"></p>
+      <noscript><p>Чтобы просматривать предсказания, включите JavaScript.</p></noscript>
+    </section>
+  </main>
+  <footer class="page footer">
+    <a class="brand" href="#top" aria-label="ДС89, к началу страницы"><img src="logo-ds89.svg" width="76" height="21" alt="ДС89"></a>
+    <span><span id="total-count"></span> несбывшихся предсказания · один сценарий будущего</span>
+  </footer>
+  <div class="music-player" id="music-player" data-track="./001-not-bit.flac" hidden>
+    <button type="button" class="music-toggle" id="music-toggle" aria-pressed="false">Включить музыку</button>
+    <label class="music-volume">
+      <span class="sr-only">Громкость музыки</span>
+      <input id="music-volume" type="range" min="0" max="100" value="35" disabled>
+    </label>
+    <p class="sr-only" id="music-status" role="status"></p>
+    <audio id="music-audio" loop preload="none"></audio>
+  </div>
+</body>
+</html>
