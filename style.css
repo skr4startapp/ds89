@@ -28,9 +28,20 @@ a:hover { text-decoration-thickness: .14em; }
 .masthead-inner { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: var(--masthead-height); }
 .brand { display: inline-flex; align-items: center; flex: none; }
 .brand img { display: block; max-width: 100%; }
-.presave { display: inline-flex; align-items: center; justify-content: center; min-height: 2.7rem; padding: .5rem .85rem; background: var(--red); border: 2px solid var(--ink); color: #fff7dd; box-shadow: 3px 3px var(--ink); font: 600 .875rem/1.2 var(--mono); text-decoration: none; }
-.presave:hover { background: #991e0d; transform: translate(-1px, -1px); box-shadow: 4px 4px var(--ink); }
-.presave:active { transform: translate(2px, 2px); box-shadow: 1px 1px var(--ink); }
+.release-links { display: flex; gap: .375rem; }
+.release-links a {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 2px 2px var(--red);
+}
+.release-links a:hover { box-shadow: 3px 3px var(--red); }
+.release-links a:active { transform: translate(1px, 1px); box-shadow: 1px 1px var(--red); }
+.release-links a:focus-visible { position: relative; z-index: 1; outline-offset: 2px; }
+.release-links img { display: block; }
 .hero { position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(12rem, 34%); gap: 1.1rem; padding: 2.4rem 0 2.9rem; border-bottom: 3px solid var(--ink); }
 .eyebrow { font: 600 .875rem/1.45 var(--mono); letter-spacing: .07em; text-transform: uppercase; margin: 0 0 .95rem; }
 h1 { margin: 0; font: 700 clamp(3rem, 6.3vw, 6rem)/1.04 var(--display); letter-spacing: -.026em; }
